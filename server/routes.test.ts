@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetCatalogCache } from './catalog';
 import { Env } from './db';
 import { json, readJson, requireSameOrigin, runRoute } from './http';
+import { LOADER_RELEASES_URL, LOADER_REPO, resetLoaderCache } from './loader';
 import {
   deleteRating,
   deleteSessionRoute,
   Deps,
+  getLoaderDownload,
   getMe,
   getMyRatings,
   getStats,
@@ -559,5 +561,59 @@ describe('rotas', () => {
         deps,
       ),
     ).resolves.toMatchObject({ response: expect.any(Response) });
+  });
+
+  it('GET /api/loader/download redireciona para o PbsuLoader.exe mais novo e cai para releases se o GitHub falhar', async () => {
+    const { env } = await setup();
+    resetLoaderCache();
+    const releasesUrl = `https://api.github.com/repos/${LOADER_REPO}/releases?per_page=100&page=1`;
+    const downloadUrl = `https://github.com/${LOADER_REPO}/releases/download/instalador-v0.3.0/PbsuLoader.exe`;
+    const okFetch = fakeFetch({
+      [releasesUrl]: () =>
+        new Response(
+          JSON.stringify([
+            {
+              tag_name: 'pbsloadercommonmultiplayer-v0.2.2',
+              draft: false,
+              prerelease: false,
+              assets: [
+                {
+                  name: 'PBSLoaderCommonMultiplayer.zip',
+                  browser_download_url: `https://github.com/${LOADER_REPO}/releases/download/pbsloadercommonmultiplayer-v0.2.2/PBSLoaderCommonMultiplayer.zip`,
+                },
+              ],
+            },
+            {
+              tag_name: 'instalador-v0.3.0',
+              draft: false,
+              prerelease: false,
+              assets: [{ name: 'PbsuLoader.exe', browser_download_url: downloadUrl }],
+            },
+          ]),
+        ),
+    });
+    const { response } = await getLoaderDownload(
+      request('GET', '/api/loader/download', { origin: null }),
+      env,
+      { now: () => NOW, fetchImpl: okFetch.impl },
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(downloadUrl);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, s-maxage=600');
+
+    resetLoaderCache();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const failFetch = fakeFetch({
+      [releasesUrl]: () => new Response('down', { status: 503 }),
+    });
+    const fallback = await getLoaderDownload(
+      request('GET', '/api/loader/download', { origin: null }),
+      env,
+      { now: () => NOW, fetchImpl: failFetch.impl },
+    );
+    expect(fallback.response.status).toBe(302);
+    expect(fallback.response.headers.get('Location')).toBe(LOADER_RELEASES_URL);
+    expect(fallback.response.headers.get('Cache-Control')).toBe('no-store');
+    warn.mockRestore();
   });
 });

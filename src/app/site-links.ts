@@ -3,6 +3,7 @@ export const SITE_LINKS = {
   reportMod: 'https://github.com/Sebola3461/pbs-loader-catalogo/issues/new',
   docs: 'https://sebola3461.github.io/pbs-loader-docs/',
   loader: 'https://github.com/Sebola3461/pbsu-loader/releases',
-  loaderDownload: 'https://github.com/Sebola3461/pbsu-loader/releases/latest/download/PbsuLoader.exe',
+  // O repo pbsu-loader publica releases de vários componentes; o endpoint resolve a última tag instalador-v*.
+  loaderDownload: '/api/loader/download',
   source: 'https://github.com/Sebola3461/pbs-loader-web',
 } as const;

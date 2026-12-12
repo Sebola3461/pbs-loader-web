@@ -2,6 +2,7 @@ import { catalogMods, DEFAULT_CATALOG_URL, MOD_ID } from './catalog';
 import { Env } from './db';
 import { publishToGithub, pullRequestState } from './github';
 import { field, HttpError, json, noContent, readJson, requireSameOrigin, RouteResult } from './http';
+import { loaderDownloadUrl } from './loader';
 import { hashPassword, iterationsFromEnv, normalizePassword, verifyPassword } from './password';
 import { modStats, ratingStats, removeRating, setRating, userRatings } from './ratings';
 import {
@@ -296,5 +297,30 @@ export async function getStats(_request: Request, env: Env): Promise<RouteResult
       { mods: await ratingStats(env.DB) },
       { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } },
     ),
+  };
+}
+
+/**
+ * GET /api/loader/download: redireciona para o PbsuLoader.exe da última release estável `instalador-v*`.
+ * Em falha do GitHub sem cache, cai para a página de releases sem cachear o redirecionamento.
+ */
+export async function getLoaderDownload(
+  _request: Request,
+  env: Env,
+  deps: Deps,
+): Promise<RouteResult> {
+  const { url, fresh } = await loaderDownloadUrl({
+    fetchImpl: deps.fetchImpl,
+    now: deps.now().getTime(),
+    token: env.GITHUB_TOKEN,
+  });
+  return {
+    response: new Response(null, {
+      status: 302,
+      headers: {
+        Location: url,
+        'Cache-Control': fresh ? 'public, max-age=300, s-maxage=600' : 'no-store',
+      },
+    }),
   };
 }
