@@ -23,13 +23,17 @@
         </li>
         <!-- O download do instalador é o primeiro passo do usuário: ação principal do cabeçalho. -->
         <li>
-          <a class="button" [href]="links.loaderDownload" rel="noopener">Baixar o PBSLoader</a>
+          <a class="button" [href]="links.loaderDownload" rel="noopener" (click)="downloadNotice.open($event)"
+            >Baixar o PBSLoader</a
+          >
         </li>
       </ul>
     </nav>
     <app-user-menu />
   </div>
 </header>
+
+<app-download-notice #downloadNotice />
 
 <main id="conteudo" tabindex="-1">
   <div class="container">

@@ -41,6 +41,8 @@ describe('App', () => {
       [...el.querySelectorAll('.nav a')].find((a) => a.textContent?.trim() === 'Baixar o PBSLoader')
         ?.getAttribute('href'),
     ).toBe('/api/loader/download');
+    // O botão abre o aviso de projeto da comunidade antes de baixar.
+    expect(el.querySelector('app-download-notice dialog')).not.toBeNull();
     expect(el.querySelector('main#conteudo router-outlet')).not.toBeNull();
     expect(el.querySelector('.site-footer')?.textContent).toContain(
       'sem ligação com os desenvolvedores',

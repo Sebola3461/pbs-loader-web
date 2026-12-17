@@ -6,4 +6,6 @@ export const SITE_LINKS = {
   // O repo pbsu-loader publica releases de vários componentes; o endpoint resolve a última tag instalador-v*.
   loaderDownload: '/api/loader/download',
   source: 'https://github.com/Sebola3461/pbs-loader-web',
+  discord: 'https://discord.gg/ZwFQaFtxYv',
+  facebook: 'https://web.facebook.com/groups/1424036196559314',
 } as const;

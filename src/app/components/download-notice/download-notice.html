@@ -1,0 +1,25 @@
+<dialog
+  #dialog
+  class="notice"
+  aria-labelledby="download-notice-title"
+  aria-describedby="download-notice-text"
+  (click)="closeOnBackdrop($event)"
+>
+  <div class="notice-body">
+    <p class="notice-eyebrow">Aviso</p>
+    <h2 id="download-notice-title">Projeto da comunidade</h2>
+    <p id="download-notice-text" class="notice-text">
+      O PBSLoader é um projeto da comunidade feito por fãs. Não tem qualquer ligação ou afiliação com a
+      MEP.
+    </p>
+    <div class="notice-actions">
+      <button type="button" class="button-link" (click)="close()">Cancelar</button>
+      <a class="button" [href]="links.loaderDownload" rel="noopener" (click)="close()">Baixar o PBSLoader</a>
+    </div>
+    <div class="notice-support">
+      <span>Grupos de suporte:</span>
+      <a [href]="links.discord" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a [href]="links.facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+  </div>
+</dialog>

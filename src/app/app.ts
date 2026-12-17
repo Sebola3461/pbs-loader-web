@@ -3,11 +3,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { RatingsStore } from './session/ratings.store';
 import { SessionStore } from './session/session.store';
 import { UserMenu } from './session/user-menu';
+import { DownloadNotice } from './components/download-notice/download-notice';
 import { SITE_LINKS } from './site-links';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserMenu],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserMenu, DownloadNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
